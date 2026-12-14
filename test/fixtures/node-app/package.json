@@ -1,0 +1,7 @@
+{
+  "name": "kenvel-ci-node-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A fixture kenvel-ci's own CI runs its workflows on"
+}
