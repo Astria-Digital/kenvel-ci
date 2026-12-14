@@ -1,0 +1,64 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Astria-Digital/kenvel-ci/v1/schemas/ci.schema.json",
+  "schemaVersion": 1,
+  "generatedBy": "sdlc-brain 0.26.3",
+  "project": "kenvel-ci-pg-app",
+  "ci": {
+    "provider": "github",
+    "mode": "central"
+  },
+  "branches": {
+    "integration": "main",
+    "default": "main",
+    "release": "release"
+  },
+  "runtime": {
+    "stack": "node",
+    "node": "22",
+    "python": null,
+    "packageCache": "npm",
+    "corepack": false
+  },
+  "commands": {
+    "install": "npm ci",
+    "build": null,
+    "test": "node --test"
+  },
+  "gates": [
+    "secrets",
+    "install",
+    "lint",
+    "migration-gate",
+    "tests",
+    "skipped",
+    "audit"
+  ],
+  "tests": {
+    "failOnSkipped": true,
+    "dbEnvVar": "TEST_DATABASE_URL",
+    "e2e": null
+  },
+  "database": {
+    "image": "postgres:16",
+    "gateUrl": "postgres://sdlc:sdlc@localhost:5432/app_ci",
+    "testUrl": "postgres://sdlc:sdlc@localhost:5432/app_test",
+    "testValue": "postgres://sdlc:sdlc@localhost:5432/app_test",
+    "e2eUrl": "postgres://sdlc:sdlc@localhost:5432/app_e2e"
+  },
+  "env": {},
+  "deploy": null,
+  "gate": {
+    "schema": "public",
+    "migrationsDir": "migrations",
+    "migrationFilePattern": "\\.sql$",
+    "migrateCommand": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -q -f migrations/001_init.sql",
+    "migrateEnv": {},
+    "rlsRequired": false,
+    "forbidPublicTables": false,
+    "skipPattern": "^# skipped (\\d+)$|Tests:.*?(\\d+) skipped",
+    "lint": "node --check index.mjs",
+    "audit": "npm audit --omit=dev --audit-level=high",
+    "auditJson": "npm audit --omit=dev --json",
+    "auditLevel": "high"
+  }
+}

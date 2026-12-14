@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Astria-Digital/kenvel-ci/v1/schemas/ci.schema.json",
+  "title": "Kenvel CI plan (.harness/ci.json)",
+  "description": "A project's resolved CI, written by sdlc-brain and read by kenvel-ci's workflows (ADR-0010). Names of secrets and variables only, never their values.",
+  "type": "object",
+  "required": ["schemaVersion", "generatedBy", "project", "ci", "branches", "runtime", "commands", "gates", "tests", "database", "env", "deploy", "gate"],
+  "additionalProperties": false,
+  "$defs": {
+    "name": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+    "environment": {
+      "type": "object",
+      "required": ["environment", "tokenSecret", "appIdVar", "baseUrlVar", "healthPath"],
+      "properties": {
+        "environment": { "type": "string", "minLength": 1 },
+        "tokenSecret": { "$ref": "#/$defs/name" },
+        "appIdVar": { "$ref": "#/$defs/name" },
+        "baseUrlVar": { "$ref": "#/$defs/name" },
+        "healthPath": { "type": "string", "pattern": "^/" },
+        "smokeSecrets": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "required": ["env", "secret", "slot"],
+            "additionalProperties": false,
+            "properties": {
+              "env": { "$ref": "#/$defs/name" },
+              "secret": { "$ref": "#/$defs/name" },
+              "slot": { "type": "integer", "minimum": 1, "maximum": 5 }
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "generatedBy": { "type": "string", "pattern": "^sdlc-brain " },
+    "project": { "type": "string", "minLength": 1 },
+    "ci": {
+      "type": "object",
+      "required": ["provider", "mode"],
+      "additionalProperties": false,
+      "properties": {
+        "provider": { "enum": ["github", "azure-devops"] },
+        "mode": { "enum": ["central", "vendored"] }
+      }
+    },
+    "branches": {
+      "type": "object",
+      "required": ["integration", "default", "release"],
+      "additionalProperties": false,
+      "properties": {
+        "integration": { "type": "string", "minLength": 1 },
+        "default": { "type": "string", "minLength": 1 },
+        "release": { "type": "string", "minLength": 1 }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "required": ["stack", "node", "python", "packageCache", "corepack"],
+      "additionalProperties": false,
+      "properties": {
+        "stack": { "enum": ["node", "python"] },
+        "node": { "type": "string", "minLength": 1 },
+        "python": { "type": ["string", "null"] },
+        "packageCache": { "enum": ["npm", null] },
+        "corepack": { "type": "boolean" }
+      }
+    },
+    "commands": {
+      "type": "object",
+      "required": ["install", "build", "test"],
+      "additionalProperties": false,
+      "properties": {
+        "install": { "type": "string", "minLength": 1 },
+        "build": { "type": ["string", "null"] },
+        "test": { "type": "string", "minLength": 1 }
+      }
+    },
+    "gates": {
+      "type": "array",
+      "items": { "enum": ["secrets", "install", "build", "lint", "migration-gate", "tests", "skipped", "audit"] },
+      "uniqueItems": true
+    },
+    "tests": {
+      "type": "object",
+      "required": ["failOnSkipped", "dbEnvVar", "e2e"],
+      "additionalProperties": false,
+      "properties": {
+        "failOnSkipped": { "type": "boolean" },
+        "dbEnvVar": { "anyOf": [{ "$ref": "#/$defs/name" }, { "type": "null" }] },
+        "e2e": {
+          "anyOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["command", "dbEnvVar", "smokeGrep"],
+              "additionalProperties": false,
+              "properties": {
+                "command": { "type": "string", "minLength": 1 },
+                "dbEnvVar": { "$ref": "#/$defs/name" },
+                "smokeGrep": { "type": "string" }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "database": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["image", "gateUrl", "testUrl", "testValue", "e2eUrl"],
+          "additionalProperties": false,
+          "properties": {
+            "image": { "type": "string", "minLength": 1 },
+            "gateUrl": { "type": "string", "pattern": "^postgres(ql)?://" },
+            "testUrl": { "type": "string", "pattern": "^postgres(ql)?://" },
+            "testValue": { "type": "string", "minLength": 1 },
+            "e2eUrl": { "type": "string", "pattern": "^postgres(ql)?://" }
+          }
+        }
+      ]
+    },
+    "env": { "type": "object", "propertyNames": { "$ref": "#/$defs/name" }, "additionalProperties": { "type": "string" } },
+    "deploy": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["provider", "doctlVersion", "dev", "prod"],
+          "additionalProperties": false,
+          "properties": {
+            "provider": { "enum": ["digitalocean"] },
+            "doctlVersion": { "type": "string" },
+            "dev": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/environment" }] },
+            "prod": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/environment" }] }
+          }
+        }
+      ]
+    },
+    "gate": {
+      "type": "object",
+      "required": ["schema", "migrationsDir", "migrationFilePattern", "migrateCommand", "migrateEnv", "rlsRequired", "forbidPublicTables", "skipPattern", "lint", "audit", "auditJson", "auditLevel"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": { "$ref": "#/$defs/name" },
+        "migrationsDir": { "type": "string" },
+        "migrationFilePattern": { "type": "string" },
+        "migrateCommand": { "type": "string" },
+        "migrateEnv": { "type": "object", "additionalProperties": { "type": "string" } },
+        "rlsRequired": { "type": "boolean" },
+        "forbidPublicTables": { "type": "boolean" },
+        "skipPattern": { "type": "string" },
+        "lint": { "type": "string", "minLength": 1 },
+        "audit": { "type": "string" },
+        "auditJson": { "type": "string" },
+        "auditLevel": { "enum": ["info", "low", "moderate", "high", "critical"] }
+      }
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Astria-Digital/kenvel-ci/v1/schemas/ci.schema.json",
+  "schemaVersion": 1,
+  "generatedBy": "sdlc-brain 0.26.3",
+  "project": "kenvel-ci-node-app",
+  "ci": {
+    "provider": "github",
+    "mode": "central"
+  },
+  "branches": {
+    "integration": "main",
+    "default": "main",
+    "release": "release"
+  },
+  "runtime": {
+    "stack": "node",
+    "node": "22",
+    "python": null,
+    "packageCache": "npm",
+    "corepack": false
+  },
+  "commands": {
+    "install": "npm ci",
+    "build": null,
+    "test": "node --test"
+  },
+  "gates": [
+    "secrets",
+    "install",
+    "lint",
+    "tests",
+    "skipped",
+    "audit"
+  ],
+  "tests": {
+    "failOnSkipped": true,
+    "dbEnvVar": null,
+    "e2e": null
+  },
+  "database": null,
+  "env": {
+    "KENVEL_FIXTURE": "node-app"
+  },
+  "deploy": null,
+  "gate": {
+    "schema": "public",
+    "migrationsDir": "",
+    "migrationFilePattern": "",
+    "migrateCommand": "",
+    "migrateEnv": {},
+    "rlsRequired": false,
+    "forbidPublicTables": false,
+    "skipPattern": "^# skipped (\\d+)$|Tests:.*?(\\d+) skipped",
+    "lint": "node --check index.mjs",
+    "audit": "npm audit --omit=dev --audit-level=high",
+    "auditJson": "npm audit --omit=dev --json",
+    "auditLevel": "high"
+  }
+}
