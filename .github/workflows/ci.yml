@@ -17,7 +17,7 @@ permissions:
 
 env:
   # The release (ci/release.mjs) stamps the commit this release was cut from; the tools below are checked out at it.
-  KENVEL_CI_REF: unreleased
+  KENVEL_CI_REF: 0fad28fa350ac7bd5de28ab7482325dafa7f3775
 
 jobs:
   plan:
