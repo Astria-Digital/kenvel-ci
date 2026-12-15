@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const STAMPED = ['.github/workflows/ci.yml', '.github/workflows/deploy-dev.yml', '.github/workflows/promote-prod.yml'];
+export const STAMPED = ['.github/workflows/ci.yml'];
 const LINE = /^(\s*KENVEL_CI_REF: )(unreleased|[0-9a-f]{40})$/m;
 
 /** The text with its stamp set to `ref` (a full SHA, or "unreleased"). */

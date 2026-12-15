@@ -4,36 +4,10 @@
   "title": "Kenvel CI plan (.harness/ci.json)",
   "description": "A project's resolved CI, written by sdlc-brain and read by kenvel-ci's workflows (ADR-0010). Names of secrets and variables only, never their values.",
   "type": "object",
-  "required": ["schemaVersion", "generatedBy", "project", "ci", "branches", "runtime", "commands", "gates", "tests", "database", "env", "deploy", "gate"],
+  "required": ["schemaVersion", "generatedBy", "project", "ci", "branches", "runtime", "commands", "gates", "tests", "database", "env", "gate"],
   "additionalProperties": false,
   "$defs": {
-    "name": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
-    "environment": {
-      "type": "object",
-      "required": ["environment", "tokenSecret", "appIdVar", "baseUrlVar", "healthPath"],
-      "properties": {
-        "environment": { "type": "string", "minLength": 1 },
-        "tokenSecret": { "$ref": "#/$defs/name" },
-        "appIdVar": { "$ref": "#/$defs/name" },
-        "baseUrlVar": { "$ref": "#/$defs/name" },
-        "healthPath": { "type": "string", "pattern": "^/" },
-        "smokeSecrets": {
-          "type": "array",
-          "maxItems": 5,
-          "items": {
-            "type": "object",
-            "required": ["env", "secret", "slot"],
-            "additionalProperties": false,
-            "properties": {
-              "env": { "$ref": "#/$defs/name" },
-              "secret": { "$ref": "#/$defs/name" },
-              "slot": { "type": "integer", "minimum": 1, "maximum": 5 }
-            }
-          }
-        }
-      },
-      "additionalProperties": false
-    }
+    "name": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }
   },
   "properties": {
     "$schema": { "type": "string" },
@@ -128,22 +102,6 @@
       ]
     },
     "env": { "type": "object", "propertyNames": { "$ref": "#/$defs/name" }, "additionalProperties": { "type": "string" } },
-    "deploy": {
-      "anyOf": [
-        { "type": "null" },
-        {
-          "type": "object",
-          "required": ["provider", "doctlVersion", "dev", "prod"],
-          "additionalProperties": false,
-          "properties": {
-            "provider": { "enum": ["digitalocean"] },
-            "doctlVersion": { "type": "string" },
-            "dev": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/environment" }] },
-            "prod": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/environment" }] }
-          }
-        }
-      ]
-    },
     "gate": {
       "type": "object",
       "required": ["schema", "migrationsDir", "migrationFilePattern", "migrateCommand", "migrateEnv", "rlsRequired", "forbidPublicTables", "skipPattern", "lint", "audit", "auditJson", "auditLevel"],
