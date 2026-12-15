@@ -34,7 +34,7 @@ permissions:
   contents: read
 
 env:
-  KENVEL_CI_REF: unreleased
+  KENVEL_CI_REF: 97d895c8a8ac1a41637b16719601c29728124801
 
 jobs:
   deploy-dev:
