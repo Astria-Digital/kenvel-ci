@@ -18,5 +18,5 @@ vulnerability reporting). Please do not open a public issue. We answer within tw
   commit SHA, moved only by a reviewed update pull request in the project.
 - **No call home.** Nothing here sends data to Astria Digital or Kenvel.
 - **Pinned actions.** Every third-party action is pinned to a full commit SHA.
-- **Releases.** Only the release workflow creates or moves tags. `vX.Y.Z` releases are immutable; `v1` and
+- **Releases.** Only a repository admin creates or moves tags (rulesets refuse everyone else), with `ci/release.mjs`. `vX.Y.Z` releases are immutable; `v1` and
   `release/v1` move to a tested release, and move back to roll one back.

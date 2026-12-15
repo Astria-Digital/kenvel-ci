@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 env:
-  # The release workflow stamps the commit this release was cut from; the tools below are checked out at it.
+  # The release (ci/release.mjs) stamps the commit this release was cut from; the tools below are checked out at it.
   KENVEL_CI_REF: unreleased
 
 jobs:

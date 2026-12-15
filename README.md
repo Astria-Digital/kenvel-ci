@@ -45,6 +45,6 @@ jobs:
 
 ## Releases
 
-Tags are `vX.Y.Z`, cut only by `.github/workflows/release.yml`. A candidate (`vX.Y.Z-rc.N`) is tried on Astria's dev
+Tags are `vX.Y.Z`, cut only by a repository admin with `ci/release.mjs` (`.github/workflows/release.yml` checks one first). A candidate (`vX.Y.Z-rc.N`) is tried on Astria's dev
 deployment first; then the final release moves `v1` (and `release/v1` for Azure DevOps). A bad release
 is undone by moving `v1` back to the previous one. See [SECURITY.md](SECURITY.md).
