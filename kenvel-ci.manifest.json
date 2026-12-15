@@ -3,9 +3,9 @@
   "files": {
     ".github/CODEOWNERS": "e43b5f435bf42a3e5f5e7d2a147abceea3574d1bbe155534f953557de2aede1e",
     ".github/dependabot.yml": "afb9e1277d523c462ac1d83c6631e0543927a4059b2a294f083ac443f6da3f51",
-    ".github/workflows/ci.yml": "be44b6389eccc08f80f8e64211b8cd1f9a774087456b0f5d02c90bf6dc54e2f6",
-    ".github/workflows/release.yml": "96341bb582041a79e273b5b16afb0c0b4207de10974eabef91a3b64bcf0745c2",
-    ".github/workflows/self-test.yml": "c66800ae3b4941cae436e9afb208d4ee29b413eddb1588d53f5d3a29b9bd43e1",
+    ".github/workflows/ci.yml": "2ea86aa64a03505b7cd74df79b65318f8813aaab68e37e6118fe4533611f8fb4",
+    ".github/workflows/release.yml": "13de2c6fc04cdfee8dad9a70183c3a608b249ffceebca747122006a3f2c707ff",
+    ".github/workflows/self-test.yml": "49cf395d17fcf02151ea21a0073885651ab9e531a6d514d69eba8a074b2f8239",
     "README.md": "e2841bbc9f9710b2a70f63c82008ecc61913d1f73af29be8255288cdf0b57654",
     "SECURITY.md": "8f3e8ddf65f808677359ed722dc43e5d1687b489a081dd4e6281bfbe38c1028f",
     "azure/ci.yml": "486a35dbfd1463449c8aa9d18bb2361abc920027d30087dc088fe4cf56741c07",
