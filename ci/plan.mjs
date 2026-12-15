@@ -4,7 +4,7 @@
 //
 //   node plan.mjs outputs github|azure   the plan's flags, as GITHUB_OUTPUT lines or Azure output variables
 //   node plan.mjs env github|azure       the job's environment (databases, ci.env), as GITHUB_ENV lines or Azure variables
-//   node plan.mjs run <step>             runs install, build, test, e2e or smoke with the project's own command
+//   node plan.mjs run <step>             runs install, build, test or e2e with the project's own command
 //
 // The plan is the project's own file: its commands run as the project's CI always ran them. Nothing is sent anywhere.
 import { spawnSync } from 'node:child_process';
@@ -32,8 +32,6 @@ export function loadPlan(file = FILE) {
 
 /** The flags a workflow branches on (all strings). */
 export function outputs(plan) {
-  const dev = plan.deploy?.dev ?? null;
-  const prod = plan.deploy?.prod ?? null;
   return {
     stack: plan.runtime.stack,
     node: plan.runtime.node,
@@ -49,15 +47,6 @@ export function outputs(plan) {
     integration: plan.branches.integration,
     'default-branch': plan.branches.default,
     'release-branch': plan.branches.release,
-    'doctl-version': plan.deploy?.doctlVersion ?? '',
-    dev: String(Boolean(dev)),
-    'dev-app-id-var': dev?.appIdVar ?? '',
-    'dev-base-url-var': dev?.baseUrlVar ?? '',
-    'dev-health-path': dev?.healthPath ?? '',
-    prod: String(Boolean(prod)),
-    'prod-app-id-var': prod?.appIdVar ?? '',
-    'prod-base-url-var': prod?.baseUrlVar ?? '',
-    'prod-health-path': prod?.healthPath ?? '',
   };
 }
 
@@ -100,7 +89,7 @@ export function azureLines(values, { output = false, prefix = '' } = {}) {
 }
 
 /** The command and extra environment for one step. */
-export function step(plan, name, env = process.env) {
+export function step(plan, name) {
   const extra = {};
   const db = plan.database;
   switch (name) {
@@ -111,24 +100,16 @@ export function step(plan, name, env = process.env) {
     case 'test':
       if (db && plan.tests.dbEnvVar) extra[plan.tests.dbEnvVar] = db.testValue;
       return { command: plan.commands.test, extra };
-    case 'e2e':
-    case 'smoke': {
+    case 'e2e': {
       const e2e = plan.tests.e2e;
       if (!e2e) throw new Error('kenvel-ci: this project has no browser tests (tests.e2e)');
-      if (name === 'e2e') {
-        if (db) extra[e2e.dbEnvVar] = db.e2eUrl;
-        return { command: e2e.command, extra };
-      }
-      // The smoke test's secrets come in numbered slots (SDLC_SMOKE_1 to 5); the plan names the variable each fills.
-      for (const s of plan.deploy?.dev?.smokeSecrets ?? []) extra[s.env] = env[`SDLC_SMOKE_${s.slot}`] ?? '';
-      return { command: `${e2e.command} --grep ${quote(e2e.smokeGrep)}`, extra };
+      if (db) extra[e2e.dbEnvVar] = db.e2eUrl;
+      return { command: e2e.command, extra };
     }
     default:
-      throw new Error(`kenvel-ci: unknown step "${name}" (install, build, test, e2e or smoke)`);
+      throw new Error(`kenvel-ci: unknown step "${name}" (install, build, test or e2e)`);
   }
 }
-
-const quote = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
 
 function main() {
   const [cmd, arg] = process.argv.slice(2);
@@ -150,7 +131,7 @@ function main() {
     const r = spawnSync('bash', ['-o', 'pipefail', '-c', command], { stdio: 'inherit', env: { ...process.env, ...extra } });
     process.exit(r.status ?? 1);
   }
-  throw new Error('usage: plan.mjs outputs|env github|azure | run <install|build|test|e2e|smoke>');
+  throw new Error('usage: plan.mjs outputs|env github|azure | run <install|build|test|e2e>');
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {

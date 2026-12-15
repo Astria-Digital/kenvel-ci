@@ -71,7 +71,7 @@ export async function release(gh, { version, commit, promote = false, dryRun = f
     tag_name: version,
     name: version,
     prerelease: candidate,
-    body: `kenvel-ci ${version}, cut from ${commit}.\n\nGates follow \`@${major}\`${candidate ? ' once a final release is promoted' : ''}; deploy-dev and promote-prod are pinned by commit: \`${made.sha}\`.`,
+    body: `kenvel-ci ${version}, cut from ${commit}.\n\nGates follow \`@${major}\`${candidate ? ' once a final release is promoted' : ''}; projects with \`ci.pin: "sha"\` pin this commit: \`${made.sha}\`.`,
   });
   log(`tagged ${version} at ${made.sha}`);
   if (promote) {

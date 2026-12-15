@@ -41,7 +41,6 @@
   "env": {
     "KENVEL_FIXTURE": "node-app"
   },
-  "deploy": null,
   "gate": {
     "schema": "public",
     "migrationsDir": "",

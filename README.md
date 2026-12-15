@@ -12,11 +12,9 @@ file against `kenvel-ci.manifest.json`.
 | Path | What |
 | --- | --- |
 | `.github/workflows/ci.yml` | The gates: `verify` (lint, migration gate, tests, no skipped tests), `e2e`, `security` (gitleaks, dependency audit). Read-only token, no secrets. |
-| `.github/workflows/deploy-dev.yml` | Deploy to dev on DigitalOcean App Platform, health check, smoke test, roll back. Holds the dev token. |
-| `.github/workflows/promote-prod.yml` | Manual promotion to production. Holds the production token. |
-| `azure/ci.yml`, `azure/deploy-dev.yml`, `azure/promote.yml` | The same for Azure DevOps, through `extends`. |
+| `azure/ci.yml` | The same gates for Azure DevOps, through `extends`. |
 | `ci/plan.mjs` | Reads `.harness/ci.json` and runs the project's own commands. |
-| `ci/sdlc.mjs`, `ci/deploy.sh` | The gate tool and the DigitalOcean adapter. |
+| `ci/sdlc.mjs` | The gate tool. |
 | `schemas/ci.schema.json` | The plan file's schema. |
 | `ci/stamp.mjs`, `ci/release.mjs`, `ci/manifest.mjs` | Release tooling and the "not edited" check. |
 
@@ -26,19 +24,12 @@ file against `kenvel-ci.manifest.json`.
 jobs:
   ci:
     uses: Astria-Digital/kenvel-ci/.github/workflows/ci.yml@v1
-  deploy-dev:
-    needs: ci
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    uses: Astria-Digital/kenvel-ci/.github/workflows/deploy-dev.yml@<full commit SHA> # <release>
-    secrets:
-      DIGITALOCEAN_DEV_TOKEN: ${{ secrets.DIGITALOCEAN_DEV_TOKEN }}
 ```
 
-- **The gates float on `@v1`.** They get a read-only token and no secret.
-- **Deploy and promote are pinned to a full commit SHA.** They hold deploy tokens, so a project moves them only by a
-  reviewed pull request.
-- **Secrets pass by name, never `inherit`.** Each deploy token lives in its own GitHub environment (`dev`,
-  `production`) with a deployment-branch rule.
+- **Only gates.** kenvel-ci checks a change; it never deploys. Kenvel's work ends at the merge into the project's
+  integration branch, and deploying stays in the project's own workflows.
+- **The gates float on `@v1`** (or a release's full commit SHA, if the project pins). They get a
+  read-only token and no secret.
 - If an organisation limits which actions may run, allow `Astria-Digital/kenvel-ci/*`.
 - Self-hosted runners cannot call a workflow in another owner's repository. Those projects use Kenvel's `vendored`
   mode, which puts the same CI in the project's repository.
